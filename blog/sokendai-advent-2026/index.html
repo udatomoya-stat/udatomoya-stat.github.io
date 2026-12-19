@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://udatomoya-stat.github.io/blog/sokendai-advent-2026/">
+  <meta name="author" content="ますれー">
+  <meta name="description" content="総研大の統計科学コースに入学してからの9ヶ月を振り返り、Poisson過程、Cox過程、Hawkes過程を例に時系列点過程を紹介します。総研大 アドベントカレンダー 2026の20日目の記事です。">
+  <meta name="referrer" content="no-referrer">
+  <title>総研大1年生体験記・時系列点過程の紹介 | 宇田智哉</title>
+  <style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  margin: 0;
+  color: #222;
+  background: #f4f6f8;
+  line-height: 1.8;
+}
+
+main {
+  max-width: 800px;
+  margin: 48px auto;
+  padding: 32px 48px 40px;
+  background: #fff;
+  border: 1px solid #d8dee4;
+}
+
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #d8dee4;
+  font-size: 0.95rem;
+}
+
+.page-nav,
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  background: #f4f6f8;
+  border: 1px solid #d8dee4;
+  border-radius: 6px;
+}
+
+.top-nav a {
+  color: #17365d;
+  text-decoration: none;
+}
+
+.top-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.top-nav [aria-current="page"] {
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0;
+  color: #17365d;
+  font-size: 2rem;
+}
+
+h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.3rem;
+  color: #17365d;
+  font-size: 1.4rem;
+  border-bottom: 1px solid #b8c4d1;
+}
+
+h3 {
+  margin-top: 1.8rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.affiliation {
+  margin-top: 0.5rem;
+  color: #4b5563;
+}
+
+.contact {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+}
+
+.post-meta {
+  margin-top: 0.5rem;
+  color: #4b5563;
+}
+
+.placeholder {
+  padding-left: 1rem;
+  color: #4b5563;
+  border-left: 3px solid #b8c4d1;
+}
+
+.translation-note {
+  margin-top: 2.5rem;
+  color: #6b7280;
+  text-align: right;
+}
+
+ul,
+ol {
+  padding-left: 1.5rem;
+}
+
+li + li {
+  margin-top: 0.8rem;
+}
+
+hr {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  body {
+    background: #fff;
+  }
+
+  main {
+    margin: 0;
+    padding: 20px;
+    border: 0;
+  }
+
+  .top-nav {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .page-nav,
+  .language-switch {
+    justify-content: center;
+  }
+
+  h1 {
+    font-size: 1.7rem;
+  }
+}
+
+body {
+  font-family: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Medium', 'Yu Gothic', Meiryo, sans-serif;
+  font-size: 16px;
+  color: #22272d;
+  background: #f4f6f8;
+}
+html { scroll-padding-top: 1.75rem; color-scheme: light }
+main { padding-top: 30px; }
+.top-nav { align-items:center; margin-bottom:1.85rem }
+.page-nav { gap:.4rem; }
+header h1 { line-height:1.55; font-size:clamp(1.65rem,4.05vw,2rem); letter-spacing:.005em; word-break:keep-all; text-wrap:balance; overflow-wrap:anywhere }
+.post-meta { display:flex; align-items:center; gap:.98em; font-size:.9rem; color:#526479; margin:.65rem 0 1.65rem; }
+.post-meta .byline { display:inline-flex; align-items:center; gap:.98em }
+.post-meta .byline:before { content:''; height:.84em; background:#b9c6d1; width:1px }
+a { color:#195385; text-underline-offset:.22em; text-decoration-thickness:1px; }
+a:focus-visible, summary:focus-visible, .equation:focus-visible, .white-ink:focus-visible, button:focus-visible { outline:2px solid #3879ac; outline-offset:3px }
+a:hover {color:#006ca4;}
+.outline { margin:0 0 2.1rem; padding:1rem 1.3rem 1.2rem; background:#f6f8fb; border:1px solid #d9e1eb; border-radius:6px; color:#17365d; }
+.outline summary { font-size:.91rem; font-weight:700; cursor:pointer; letter-spacing:.07em; }
+.outline summary::marker { color:#617994; font-size:.85em }
+.outline[open] summary { margin-bottom:.75rem }
+.outline nav {display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+.chapter { min-width:0; }
+.chapter+.chapter { padding-left:1.35rem; border-left:1px solid #d9e1eb; }
+.outline a { display:flex; align-items:baseline; gap:.4rem; font-size:.91rem; line-height:1.6; padding:.16rem 0; color:#284b70; text-decoration:none }
+.outline a:hover span+span {text-decoration:underline}
+.outline a span:first-child {min-width:1.75rem; color:#627992; font: .8rem/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif; font-variant-numeric:tabular-nums}
+.outline a.depth-2 { font-weight:700; font-size:1rem; color:#17365d; padding:0 0 .25rem }
+.outline a.depth-2 span:first-child { font-weight:700; font-size:.96rem; color:#245987; }
+.outline a.depth-4 { font-size:.825rem; padding-left:.2rem; padding-bottom:.2rem }
+.outline a.depth-4 span:first-child {font-size:.77rem;min-width:2.08rem}
+.outline-captions { display:flex; justify-content:flex-end; gap:.4em; align-items:center; margin:-2.24rem 0 .8rem auto; width:max-content; position:relative; font-size:.79rem; color:#4d6580; cursor:pointer; min-height:1.5rem; }
+.outline input { margin:0; accent-color:#244e7b; }
+.outline:has(input:not(:checked)) .depth-4 { display:none }
+.body-copy { font-size:1.015625rem; line-height:2.01; overflow-wrap:anywhere; line-break:strict; }
+.body-copy p { margin:.96em 0; white-space:pre-wrap; }
+.body-copy h2,.body-copy h3,.body-copy h4 { line-height:1.65; color:#17365d; display:flex; gap:.5em; align-items:baseline; scroll-margin-top:1.4rem; }
+.body-copy h2 { font-size:1.5rem; margin:3.2rem 0 1.23rem; padding:0 0 .38rem; }
+.body-copy h3 { font-size:1.21rem; margin:2.4rem 0 .75rem; }
+.body-copy h4 { font-size:1.09rem; margin:1.95rem 0 .68rem; color:#263e55; }
+.body-copy :is(h2,h3,h4)::before { content:attr(data-number); font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif; color:#627c97; font-size:.85em; flex:none; font-weight:500; letter-spacing:.01em; }
+.body-copy h2::before { color:#1e517e; font-size:.93em; font-weight:700 }
+.body-copy :is(h3,h4)+p { margin-top:.35em }
+.body-copy strong {font-weight:700;}
+.body-copy ul { margin:1.4rem 0; padding-left:1.65em; }
+.body-copy li+li {margin-top:.54em}
+.body-copy li::marker {color:#517394}
+.white-ink { color:#fff; background:#fff; }
+.white-ink::selection {color:#fff;background:#355b81}
+.white-ink:focus-visible { color:#22272d; }
+.inline-math { display:inline-block; margin:0 .12em; font-size:1.13em; }
+.equation { overflow-x:auto; overflow-y:hidden; max-width:100%; margin:.65em auto; padding: .5em .08em .62em; font-size:1.15em; overscroll-behavior-inline:contain; scrollbar-width:thin; }
+.display-math { display:block; margin:0 auto; max-width:none }
+.definition { border:1px solid #c9d6e4; border-left:4px solid #355c82; background:#f6f9fc; margin:1.75em 0; padding:1.02em 1.35em 1.23em; border-radius:0 5px 5px 0; }
+.definition-header { color:#17365d; font-size:1.08em; font-weight:bold; }
+.definition p { margin:.52em 0 0 }
+.definition .equation {margin:.46em auto}
+figure { margin:2.1em 0; scroll-margin-top:.9rem }
+.pictures { display:grid; gap:.7rem; }
+.pictures.count-2 { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; }
+.pictures a { display:block; cursor:zoom-in; }
+.pictures img { display:block; width:100%; height:auto; }
+.pictures.count-1 { max-width:620px; margin:auto; }
+figcaption { display:flex; gap:.85em; align-items:baseline; justify-content:center; color:#475a70; text-align:left; font-size:.9rem; line-height:1.7; margin-top:.8rem; }
+figcaption::before { content:attr(data-figure); font-weight:700; color:#204870; flex:none }
+footer { display:flex; justify-content:space-between; padding-top:1.4rem; margin-top:3rem; border-top:1px solid #d8dee4; font-size:.92rem; }
+footer a { text-decoration:none }
+footer a:hover { text-decoration:underline }
+.floating { position:fixed; left:calc(50vw + 419px); bottom:2rem; border:1px solid #cbd7e2; color:#365775; background:white; padding:.4rem .82rem; font-size:.8rem; border-radius:6px; text-decoration:none; opacity:0; visibility:hidden; transition:opacity .2s; }
+.floating.shown { opacity:1; visibility:visible; }
+dialog { width:fit-content; max-width:96vw; max-height:95dvh; padding:.6rem; border:0; border-radius:5px; background:#fff; }
+dialog::backdrop { background:rgba(12,24,39,.79) }
+dialog img { display:block; max-width:calc(96vw - 1.35rem); max-height:calc(95dvh - 1.35rem); object-fit:contain; cursor:zoom-out; }
+dialog button { position:absolute; right:.5rem; top:.5rem; border:1px solid #c6d1dc; border-radius:100%; background:white; color:#17365d; cursor:pointer; font-size:1.6rem; width:2.4rem; height:2.4rem; line-height:1; }
+@media(max-width:1030px) { .floating {display:none} }
+@media(max-width:799px) {
+  main { padding-inline:clamp(20px,5vw,36px); margin:0 auto; border:none }
+  .outline { padding:.95rem 1rem 1.1rem; }
+  .outline nav { gap:.9rem; }
+  .chapter+.chapter { padding-left:.9rem }
+}
+@media(max-width:640px) {
+  .top-nav { flex-direction:row; flex-wrap:wrap; gap:.55rem; margin-bottom:1.42rem }
+  .page-nav { font-size:.89rem; padding:.22rem .55rem; gap:.32rem }
+  header h1 {font-size:clamp(1.45rem,6.5vw,1.7rem); line-height:1.54;}
+  .post-meta {margin-bottom:1.35rem}
+  .outline {margin-bottom:1.65rem;}
+  .outline nav { grid-template-columns:minmax(0,1fr);gap:.72rem }
+  .chapter+.chapter { border-left:0; padding-left:0; border-top:1px solid #d9e1eb; padding-top:.7rem; }
+  .outline a {padding:.19rem 0}
+  .body-copy { font-size:1rem; line-height:1.94; }
+  .body-copy h2 { font-size:1.3rem; margin-top:2.65rem; }
+  .body-copy h3 {font-size:1.14rem; margin-top:2rem}
+  .body-copy h4 {font-size:1.035rem;}
+  .definition { padding:.95em .86em 1.1em; }
+  .pictures.count-2 {grid-template-columns:minmax(0,1fr); gap:1em}
+  figcaption {font-size:.83rem; gap:.55em;}
+  .equation {font-size:1.04em;}
+  .inline-math {font-size:1.11em;}
+}
+@media print {
+  body,main { background:white;margin:0;padding:0;border:none;max-width:none }
+  .top-nav,footer,.floating,dialog,.outline-captions {display:none!important}
+  .body-copy {font-size:10.5pt}
+  h1,h2,h3,h4,figcaption {break-after:avoid}
+  .definition,figure,.equation {break-inside:avoid}
+  .display-math {max-width:100%;height:auto!important}
+}
+
+  </style>
+</head>
+<body id="top">
+<main>
+  <div class="top-nav">
+    <nav class="page-nav" aria-label="主なページ">
+      <a href="https://udatomoya-stat.github.io/">ホーム</a> / <a href="https://udatomoya-stat.github.io/publications/">論文・発表</a> / <a href="https://udatomoya-stat.github.io/blog/">Blog</a>
+    </nav>
+  </div>
+  <article>
+    <header>
+      <h1>総研大1年生体験記・<wbr>時系列点過程の紹介</h1>
+      <p class="post-meta"><time datetime="2026-12-20">2026年12月20日</time><span class="byline">ますれー</span></p>
+    </header>
+    <details id="contents" class="outline" open>
+      <summary>目次</summary>
+      <label class="outline-captions"><input type="checkbox">小見出しを表示</label>
+      <nav aria-label="目次">
+        <div class="chapter">
+<a class="depth-2" href="#sec-1"><span>1</span><span>総研大1年生の履歴</span></a>
+<a class="depth-3" href="#sec-1-1"><span>1.1</span><span>2025年9月〜2026年4月</span></a>
+<a class="depth-3" href="#sec-1-2"><span>1.2</span><span>2026年5月〜8月</span></a>
+<a class="depth-3" href="#sec-1-3"><span>1.3</span><span>2026年9月〜12月</span></a>
+<a class="depth-3" href="#sec-1-4"><span>1.4</span><span>その他の話</span></a>
+<a class="depth-4" href="#sec-1-4-1"><span>1.4.1</span><span>総研大統計科学コースの特徴</span></a>
+<a class="depth-4" href="#sec-1-4-2"><span>1.4.2</span><span>博士課程をとりまく環境</span></a>
+<a class="depth-4" href="#sec-1-4-3"><span>1.4.3</span><span>近頃考えること</span></a>
+</div>
+<div class="chapter">
+<a class="depth-2" href="#sec-2"><span>2</span><span>時系列点過程の紹介</span></a>
+<a class="depth-3" href="#sec-2-1"><span>2.1</span><span>(時系列)点過程とは</span></a>
+<a class="depth-4" href="#sec-2-1-1"><span>2.1.1</span><span>† ミクロ時間の物理系の点過程としての解釈</span></a>
+<a class="depth-3" href="#sec-2-2"><span>2.2</span><span>Poisson過程</span></a>
+<a class="depth-4" href="#sec-2-2-1"><span>2.2.1</span><span>定常Poisson過程</span></a>
+<a class="depth-4" href="#sec-2-2-2"><span>2.2.2</span><span>点過程の推定</span></a>
+<a class="depth-4" href="#sec-2-2-3"><span>2.2.3</span><span>非定常Poisson過程</span></a>
+<a class="depth-4" href="#sec-2-2-4"><span>2.2.4</span><span>† Poisson過程のシミュレーション</span></a>
+<a class="depth-4" href="#sec-2-2-5"><span>2.2.5</span><span>† 非定常Poisson過程の推定問題</span></a>
+<a class="depth-3" href="#sec-2-3"><span>2.3</span><span>Poisson過程の展開</span></a>
+<a class="depth-4" href="#sec-2-3-1"><span>2.3.1</span><span>複合Poisson過程</span></a>
+<a class="depth-4" href="#sec-2-3-2"><span>2.3.2</span><span>† Cramér-Lundbergモデル</span></a>
+<a class="depth-4" href="#sec-2-3-3"><span>2.3.3</span><span>Cox過程</span></a>
+<a class="depth-4" href="#sec-2-3-4"><span>2.3.4</span><span>† マルチンゲールを用いた推定</span></a>
+<a class="depth-3" href="#sec-2-4"><span>2.4</span><span>Hawkes過程</span></a>
+<a class="depth-4" href="#sec-2-4-1"><span>2.4.1</span><span>Hawkes過程</span></a>
+<a class="depth-4" href="#sec-2-4-2"><span>2.4.2</span><span>非線形Hawkes過程</span></a>
+<a class="depth-4" href="#sec-2-4-3"><span>2.4.3</span><span>† Branching process・Stochastic declustering</span></a>
+</div>
+      </nav>
+    </details>
+    <div class="body-copy">
+<p data-line="17">この記事は「総研大 アドベントカレンダー 2026」の20日目の記事です．</p>
+<p data-line="18">本記事は，説明を丁寧にしたい・沢山書きたい，という動機により長すぎる恐れがあるので，長すぎると思ったら適宜AIに要約させてください．<span class="white-ink" tabindex="0">しかし昨今ではこのように人間が書く解説資料はある意味で文学的な営みになりつつあり，それを楽しむためにも時間のある方はそのままで読んでいただきたいです．</span>とはいえ，全体を通して自語りというかエッセイ的な側面もあります．</p>
+<p data-line="19">本記事の前半では総研大の最初の9ヶ月を終えた日記的なことを書いていこうと思います．</p>
+<p data-line="20">また，本記事後半は私の研究分野である時系列点過程について概観するようなことを書きたいだけ書きました．内容的には学部1,2年〜修士課程程度の読者を対象にしており，前提知識としては確率分布・期待値・分散の概念くらいを要求します．特に(難度に関係なく)余談であるような項目には<img class="inline-math" alt="\dagger" src="assets/eq-001.svg" style="width:0.38519em;height:0.97320em;vertical-align:-0.24210em">をつけます．</p>
+<p data-line="21">時系列点過程に関する和書はいずれも学部程度として『イベント時系列解析入門』(小山,島崎. 2023)・『点過程の時系列解析』(近江,野村. 2019)があり，逆に知る限りではこの2冊しかありません．本記事の基本的な内容もこれらと似通っていますが本記事より詳しく書いてあるので是非読んでください．</p>
+<h2 data-line="23" id="sec-1" data-number="1">総研大1年生の履歴</h2>
+<p data-line="24">記事の前半パートでは，総研大の1年生(入学前の半年も入れて)としての生活を散文的に書いていこうと思います．</p>
+<p data-line="25">私は総研大の統計科学コースの5年一貫制課程1年生(総研大生は博士課程しか存在しないため，D1/5と言ったりします．)です．</p>
+<h3 data-line="26" id="sec-1-1" data-number="1.1">2025年9月〜2026年4月</h3>
+<p data-line="27">9月に合格をいただき，総研大への進学が決まったところから始まります．</p>
+<p data-line="28">(受験体験記については<a href="https://note.com/mathrai_prob/n/n19eaece4aa62" rel="noreferrer">https://note.com/mathrai_prob/n/n19eaece4aa62</a>などをご覧ください)</p>
+<p data-line="29">私がいた学科では卒業研究が必須ではなかったため，早々に立川市内に引っ越してきて将来研究するであろう分野をゆるゆる勉強しつつ，半ば趣味となっていた学部科目のTAをしたり数学科の箱玉系の授業を受けたりしていました．この授業というのも思い出深いもので，自己紹介で物理系学科所属であることを言ってウケを取ったり，レポートのために初の2徹をしたりしました．そんな感じであまり学科に顔を出せてはいかなかったのですが，送り出しの際にお世話になった先生方にエールをいただいたり(今ではTwitterのFFですが)，とある大御所の先生には「いつか地球科学に戻ってきてくれたらそれでいいから．」と言っていただいたりと，快く送り出していただいてとても良い学科生活だったと感じています．学科の友人ともぼちぼち交流は続いているので，これからも関わりを持てたらよいなと思っています．(実は総研大と東大理学系研究科は単位互換をしているので制度上は互いの授業を受けに行けたりします)(学科同窓会って機を逃して入れていないのですがどうなっているんでしょうか......)</p>
+<p data-line="30">研究分野であるHawkes過程の周辺についても，幸いなことに私がただ発表し続けるというゼミを聞いてくれる大学の友人がいたおかげで継続的に勉強を進めることができました．本記事の後半で書いていることもその多くが学部4年後期でのこのゼミの流れに沿っています．具体的な進捗がそこまであったわけではないかもしれませんが，思い切って一貫制博士という道を進むにあたって安心感を得られた時期なのではないかと思っています．</p>
+<p data-line="32">4月に入るといよいよ入学です．前述の通り研究室配属というものを経験していなかったので自分の机があるということに感動しました．統計科学コースでは学生1人1人に机と本棚が与えられていて，満足な研究環境を用意していただいています．また，入学式当日から2泊3日でフレッシュマンコースという科目があり，私も参加しました．学生運営委員の方をはじめとして企画していただいた方々のおかげで良い体験をすることができました．何がとはいいませんが，総研大に入ってくる人というのはタフな人が多いと感じましたね．</p>
+<h3 data-line="34" id="sec-1-2" data-number="1.2">2026年5月〜8月</h3>
+<p data-line="35">私の研究室では週1前後でミーティングを行っています．この頻度は先生によって実に多様で，おそらくその中では頻度が高い方なのではないかと思っています．まず具体的な研究テーマを決めようということで，指導教員が開発している手法の拡張に取り組むことになりました．とはいっても学部4年の頃に勉強していたこともありすんなりその拡張はすることができました．ということで5月あたりから論文の原稿を書き始めることになります．しかし書いてみると研究の意義をどこに見出すか，それをどのように説明し進めていくか，証明の細かい詰めなど色々やることはあり，しかも私はかなり遅筆なため8月末くらいまでだらだらと書き進めることになってしまいます．そのためこの期間の記憶があまりありません．</p>
+<p data-line="37">8月に入るといわゆる授業期間が終わり，イベントがいくつかあります．この分野で大きいものとして統計サマーセミナーがあります．このイベントは2泊3日で若手が口頭発表・ポスター発表などなどで交流するもので，ここで初の口頭発表をさせていただきました．何人かの先生方にも様々な視点からのコメントをいただき，いくつかの問題を考えるきっかけにもなりありがたい機会でした．私自身はあまり大人数の場で人に話に行くのが得意ではないのですが他大学の学生と知り合う機会にもなりました．また，今回のイベントは愛知県蒲郡市のホテル明山荘という施設が会場だったのですが建物もご飯もとても良かったです．</p>
+<p data-line="39">そのほかにも，総研大のイベントとして青森県の高校生にデータ科学について講演する機会をいただきました．このイベントは青森県六ケ所村に核融合研究施設があることから核融合×データサイエンスと銘打たれて催されたものでした．参加いただいた高校生/高専生の核融合への熱意と見識には驚かされましたが，一方でこのようなモチベーション(私自身も理学出身ということもあり)の若い人にどうデータ科学の重要性を認知していただくかということの困難さを感じました．複雑系になればなるほど理学的な理論解明は指数関数的に困難になり，さらに観測自体が困難であったり未解明すぎて観測をどう分析するかが壁になることも多いとは思いますが，データ科学が生み出す結論というのは理学の流れからいえば示唆に過ぎないということは否定できません．一方でデータ科学側の人間も，問題の統計的構造までに興味がとどまっており考えたい現象自体の理解やその先にある理学・工学的な波及効果に意識がないことも多いでしょう．私自身もせいぜい修士課程相当の人間ながら，高校生や学部生がそこまで先の分野連携を強く意識するよりは自身の興味に熱量を注いでほしいを思う一方，研究を理学とデータ科学で相乗効果をもって進めるためには双方の意識の架け橋を築き上げる重要性を感じます．</p>
+<p data-line="41">さらには，学内の研究交流イベントであるSOKENDAI NETWORKINGの学生運営コーポレータとして運営に携わらせていただきました．このイベントでは招待講演・希望者によるポスター発表・懇親会とそれに付随するレクリエーションからなります．運営をする限りでは楽しませていただきましたしその後の関わりもいくつかできたのですが，やはりイベント運営というのは参加者とのモチベーションを合わせなければならず，しかもそれが大抵予想や期待からは外れるものです．イベントに対するフィードバックもいただきましたが，正直かなり課題を感じるものでした．参加した方だけに伝わることですが，スクリーンで流れていたあのシステムは私が作りました．(今年のこのイベントのニュースリリースがないのはどうしてでしょうか......)</p>
+<h3 data-line="43" id="sec-1-3" data-number="1.3">2026年9月〜12月</h3>
+<p data-line="44">9月にもイベントというかおそらく分野最大の行事があります．それが統計関連学会連合大会です．今年は横浜市金沢八景の横浜市立大学で開催されました．私もなんとか駆け込みで口頭発表申し込みをして統計数理研究所(以下では統数研と略するかもしれません)の先生方にも質問をいただくことができました．実は発表順が最終日の最後の時間ということで気が休まらないスケジュールでしたが会期中に先輩にZoomで発表を聞いていただいたり個人で練習したりとして時間ぴったりに終えることができました．金沢八景は駅前がコンパクトながらも充実している街なのですが宿が横浜に多いという状況だったため，早いうちからAirbをとって快適に滞在することができました．会期中は発表の(主に心の)準備に追われつついくつかのセッションを覗いてみたのですが，自らの数学的な理解力不足をいくらか痛感したところです．</p>
+<p data-line="46">10月はかなり忙しい1ヶ月となりました．月初にはようやく原稿が進みarXivに投稿までこぎつけましたが，ということはsubmitの準備に追われるわけです．(無事ジャーナルにsubmitをしましたが，1ヶ月以上経った今も音沙汰がありません)それだけでなく，統計関連学会連合大会で直接お話させていただいた縁もあってかシンポジウムで英語講演の機会をいただいたためその準備で1ヶ月まるまる埋まりました．さらにさらに，勢いでポスター発表も申し込んでしまったのです．それも8月9月の発表と全く同じではよくないだろうと申し込んでから話す内容を蓄えるという無茶苦茶なやり方でやっていたので11月に多少体調を崩しています．</p>
+<p data-line="48">11月に入ると別の研究内容に向けて，Markov過程の収束の話を研究室セミナーで扱うようになりました．そこではMarkov過程の定常分布の存在とそこへの収束を保証する条件を主に扱ったわけですが，Markov過程に対する大数の法則や中心極限定理に触れるとエルゴード性はこういうところに出てくるのかと感動しました．というのも，統計物理を教科書で学んだり物理系のシミュレーションを行ったりするときには長時間平均の挙動を気にしたりしてそれがエルゴード性なわけですが，確率過程であっても物理方程式で書かれるような決定論的な過程であっても力学系として繋がりを感じられました．12月もそんな感じで続く研究に取り組みつつこのアドカレを書きつつというわけで，なんとか2026年を終えられそうといった感じです．あまり具体的な研究の話には言及しておらず，実際執筆や色々なことの準備でいわゆる進捗というものを意識しない1年でしたが，5年一貫制の恩恵か，恐らく心穏やかに終えられるのではないかなと．</p>
+<h3 data-line="50" id="sec-1-4" data-number="1.4">その他の話</h3>
+<p data-line="51">序盤にも書いたように，全体を通してエッセイ的なものであり，いかにも個人的な内容なのでここまで読んでくださる方がどれだけ残っているでしょうか．前半パートの残りでは，総研大アドカレということで統計科学コースの環境の特徴を少しばかり紹介しようと思います．また，このAI時代で博士環境をとりまく環境を私個人がどう感じているかを記録して残します．先生方の目に触れることもあるかと思いますし，生意気なことしか書いてないと思いますが，公開できる範囲で本音を滲ませるつもりです．</p>
+<h4 data-line="53" id="sec-1-4-1" data-number="1.4.1">総研大統計科学コースの特徴</h4>
+<p data-line="54">総研大統計科学コースに関する紹介は既に<a href="https://162348.github.io/posts/2024/Life/SOKENDAI.html" rel="noreferrer">https://162348.github.io/posts/2024/Life/SOKENDAI.html</a>,<a href="https://aconitum3.github.io/posts/sokendai/" rel="noreferrer">https://aconitum3.github.io/posts/sokendai/</a>でもまとめられているのでこちらをご覧になるのがよいかと思います．</p>
+<p data-line="55">総研大統計科学コースは東京都立川市の統計数理研究所内にあり，指導教員も統計数理研究所の教員となります．総合研究大学院大学は全員が博士を目指し，かつ学部をもたない大学であることが特徴ですが，それだけでなく国内各地の研究機関にコースがあるためコースごとの特色が色濃いことも特徴です．統計科学コースに入学する(あるいは統計数理研究所で学生生活を送る)ためには</p>
+<ul>
+<li data-line="57">5年一貫制博士課程(募集人員2名)：書類審査・筆記試験・面接</li>
+<li data-line="58">博士後期課程(募集人員6名)：書類審査・面接</li>
+<li data-line="59">他大学院に所属しながら統計数理研究所特別共同研究員(<a href="https://www.ism.ac.jp/kyodo/shikoryoku-ikusei/tokubetsu-kyodo.html" rel="noreferrer">https://www.ism.ac.jp/kyodo/shikoryoku-ikusei/tokubetsu-kyodo.html</a>)</li>
+</ul>
+<p data-line="61">のいずれかが選択肢となります．学生数は近年増加傾向にありますが，募集人員より多く入学することも募集人員未満の合格者数となることもあります．入ること自体に関しては受験体験記や学生に問い合わせていただければと思いますが，統計科学コース(あるいは統計数理研究所)がどういう人材を求めていてこれから求めていくのかというところは私自身も関心があるところです．</p>
+<p data-line="62">また，総研大の特徴としては学生教育経費が(いくつかの面ではやはり大規模な大学に遅れをとるとはいえ)豊富である点が挙げられます．2年前の日経のデータ<a href="https://vdata.nikkei.com/newsgraphics/national-universities-finance/" rel="noreferrer">https://vdata.nikkei.com/newsgraphics/national-universities-finance/</a>では国立大学のなかで学生1人あたりの教育経費が187.5万円(平均約36万円)と突出しています．実際に，大学からは海外訪問等の経費支援がありますし統計科学コース内でも大学院経費による経費支援があります．私も研究用のPCを買っていただきました．それだけでなく学生室を充実させるための設備も買っていただいています．</p>
+<p data-line="63">他の大学等と大きく異なる点としては，「研究室」という大きいまとまりが多くの場合はないということです．学生数より教員数のほうが十分多いため，学生と教員が1対1ということも少なくありません．かといって，統計科学コースでは学生同士のつながりが比較的ある方なので大きく困ることもないと思います．さらに，学生のことを発表機会ごとなどで気にかけてくださる先生方もいらっしゃり，サポート体制は日々強化されています．あと言うべきこととしては，事務の方には感謝してもしきれません．</p>
+<h4 data-line="65" id="sec-1-4-2" data-number="1.4.2">博士課程をとりまく環境</h4>
+<p data-line="66">さて，ここからではこの時代に博士課程を始めて感じたことを綴っていきます．この部分以降は時間がなくなってきて綴りたいことは山程ある割に一層散文的で短い文章になってしまっています．悔しい．</p>
+<p data-line="67">そもそも総研大の学生は博士を目指そうと，所属大学でそのまま進学せずに入学してくるわけですから(1次元的な能力を指すものではなく)少数精鋭の環境になります．そのため，ただでさえ心理的負担の多い博士課程でふとした時に人と比べたり不安を感じたらなかなかしんどい環境ではあると思います．私自身，そういった不安に対して強い方ではない(面接ではタフそうだと評価していただきましたが，それは自己評価としては半分アガっていただけかもしれません)ですし，何より高校生などへの普及活動を多少している身としていわゆる強者の論理で語ってはいけないと思うのです．将来にわたってこの記事のこの部分を読む高校生や学部生が何人いるかはわかりませんが，慎重に考えたほうが良いのは間違いないです．知的好奇心を追うことは良いことですが人生全体を本人が満足する意味で豊かにすることが重要だと思います．ただし，博士課程進学を考えるうえで大きな不安要素が就職だと思いますが，アカデミアに限らなければこの分野であれば特別心配することではないのではないかと先輩方を見て感じています．</p>
+<p data-line="69">一方で，博士課程の学生生活を送るうえでの経済的な不安は依然として残っています．総研大にも特別研究員制度がありますが，そもそも採用されなければ修士で卒業，という選択肢がないわけですからとても強いプレッシャーになっています．こうした制度も，分野が盛り上がってきたり博士を目指す人が増えたりすると当然採用難易度が上がってくるわけです．学振(DC1,DC2)の倍率が上がっていることは話題になっています．私自身も正直これらに採用されなかった場合の選択肢を考えることで時間的にも心理的にも圧迫されています．中途退学が最も主要な選択肢です．そうなると，過剰に競争原理が働くことは間違いないと思います．評価指標が業績数より質へ移行しつつあり，質を重視しようという気持ちも博士を目指す学生側も広く持っているかとは思いますが，やはり目に見えたものに対する競争原理は一層強まっているでしょう．そこに拍車をかけるのがAI時代の到来です．学生本人がただ業績に追われておらずかつAIを適切に使えば，大いに研究は加速するわけです．学生たちはAIが自らの成長をサポートするのか，あるいはサポートするよう律して使えるのかと苦悩しながら研究を加速させるほかありません．経済的な競争の背景的にも研究業界の流れ的にもこの流れに強く逆らうことはできません．</p>
+<h4 data-line="71" id="sec-1-4-3" data-number="1.4.3">近頃考えること</h4>
+<p data-line="72">とはいえ，AIの恩恵も間違いなくあります．まずは能力の欠点を補助してくれる点です．AIの補助を受けつつ研究を進めていると，数年前では私のような人間は博士までとれなかったのではないかとすら感じます．大げさに言えばスーパーマンでなくても特性を活かしつつ研究を進められるようになったのではないでしょうか．また，私のテーマである時系列点過程は比較的研究している人が少ない分野ですが，このような分野を活発化してくれることもAIに期待しています．このような分野では身近に研究グループを作ることは難しく，その中で議論して研究を進めていくことを補助してくれるのではないかと期待します．さらに，言語の壁を軟化してくれることも大きな恩恵の1つです．日本語で論文を投稿したら全世界の人が自身の言語で読めるという環境になったら良いのになと夢見たりもします．人同士のコミュニケーションが共通語で行われることは今後も変わらないでしょうが，非共通語話者に対するバリアフリー化を少しでも進めることは非共通語話者側から積極的に行っていきたいところです．関連して，調べ物の質も向上し続けています．文献調査は紙を読まなければいけない時代からインターネット時代に移り，さらにその中で調べるということを極限まで効率化された世界になり個人が望むものがそのまま得られるようになっています．</p>
+<p data-line="75">AI時代に研究業界はどう研究を進めていくか，という議論は活発に行われており，そのいくつかを聴講する機会もありました．そのいずれもAIの恩恵によって個人化していく研究活動にどう対処していくかという視点が主だったかと思います．その結果，人同士が協働して研究するようなスタイルを目指そうという論調が広がっています．それ自体には私も賛成です．しかし，それが単なるムラ化につながって学際性をより求められていく昨今のデータ科学においてどれだけ前向きな意味をもたらすのかにはまだ不安を覚えています．大学院生生活をしていて，理学の人間との意識のギャップという点でも言及しましたが，結局興味のあるところにしか人は時間を割かないのです．広く開かれた(その催し自体が分野を絞らないような)研究セミナーがあっても人気な分野とそうでない分野では人の集まりが大きく異なるわけで，その現状のまま人が集まろうとなっていくと，そもそも人が少ない分野はただ廃れていきますし，学際的な交流における意識のギャップというものはより深化するばかりです．AI時代に対する議論において私が個人的に解釈し直したいと思っていることは，AIの恩恵によって個人の興味が深めていけるようになったこの時代に，その狭窄しかねない興味を互いに広く共有し，あるいは人同士の交流を促進することによって克服して研究業界全体として共栄できる意識の方向性を作っていけないかというところです．</p>
+<p data-line="77">やっぱり刺激的なぶん不安だね．</p>
+<h2 data-line="79" id="sec-2" data-number="2">時系列点過程の紹介</h2>
+<h3 data-line="80" id="sec-2-1" data-number="2.1">(時系列)点過程とは</h3>
+<p data-line="81">まず，時系列点過程を紹介するために，時系列点過程データがよく想像されるような時系列データとどう異なるのかというところから始めてみます．</p>
+<p data-line="82">時系列データから統計解析をするというと，次の図<a href="#fig-nara">1</a>のような分析が浮かぶかと思います．このデータは年ごとの奈良の平均気温を表していて2つの図ではそれぞれ線形回帰や粒子フィルタという方法で年次と平均気温の関係を推定しています．</p>
+<figure id="fig-nara"><div class="pictures count-2">
+<a class="enlarge" href="assets/nara-linear-fit.png" target="_blank" rel="noopener" aria-label="線形モデルによる推定結果を拡大"><img alt="線形モデルによる推定結果" src="assets/nara-linear-fit.png" width="1920" height="1440"></a>
+<a class="enlarge" href="assets/nara-particle-filter.png" target="_blank" rel="noopener" aria-label="粒子フィルタによる推定結果を拡大"><img alt="粒子フィルタによる推定結果" src="assets/nara-particle-filter.png" width="1920" height="1440"></a>
+</div><figcaption data-line="88" data-figure="図1">線形モデルと粒子フィルタによる推定結果</figcaption></figure>
+<p data-line="91">このようなデータは見方を変えると<strong>時刻を与えるとその時の値がわかる</strong>というタイプのデータになっています．</p>
+<p data-line="93">一方で，時系列点過程データは本質的には<strong>「いつ」出来事が起こったか</strong>というデータとして得られます．次の図<a href="#fig-kumamoto">2</a>は2016年の熊本地震においてM3.0以上の地震が発生した時刻を表しています．</p>
+<figure id="fig-kumamoto"><div class="pictures count-1">
+<a class="enlarge" href="assets/kumamoto-m3-week-matplotlib.png" target="_blank" rel="noopener" aria-label="熊本地震におけるM3.0以上の地震発生時刻を拡大"><img alt="熊本地震におけるM3.0以上の地震発生時刻" src="assets/kumamoto-m3-week-matplotlib.png" width="2400" height="1290"></a>
+</div><figcaption data-line="98" data-figure="図2">熊本地震におけるM3.0以上の地震発生時刻</figcaption></figure>
+<p data-line="101">このようなデータは時刻を与えると値が出てくるようなものではなく，先程のデータのような素朴な解析ができません．解析の方法は後で紹介しますが，そもそものデータの種類がよくある時系列データとは異なるのです．本記事では，そのようなデータの確率的パターンを記述する過程を紹介し，過程に当てはめて推定を行う方法もいくつか紹介します．</p>
+<h4 data-line="103" id="sec-2-1-1" data-number="2.1.1">† ミクロ時間の物理系の点過程としての解釈</h4>
+<p data-line="104">時系列データとして2種類のタイプを紹介しましたが，この2つを繋げて考えられる場合もあります．その例としてBrown運動を考えてみます．Brown運動とは，物理的には液体中の粒子が小さな液体分子と絶えず衝突することでランダムに動くような運動を表していて，例えば1次元上の運動(位置<img class="inline-math" alt="x(t)" src="assets/eq-002.svg" style="width:1.63373em;height:1.05219em;vertical-align:-0.27610em">)では時刻<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">で</p>
+<div class="equation" data-line="105" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathrm{Var}(x(t)-x(0))=2Dt" src="assets/eq-004.svg" style="width:10.17028em;height:1.05219em"></div>
+<p data-line="108">という関係があります．このような時空間スケールを<strong>メソスケール</strong>と言ったりします．物理などでよくある流れとしては，拡散方程式</p>
+<div class="equation" data-line="109" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\dfrac{\partial P}{\partial t}=D\dfrac{\partial^2 P}{\partial x^2}" src="assets/eq-005.svg" style="width:5.66455em;height:2.26434em"></div>
+<p data-line="112">に結びつけていったり，熱揺らぎがガウスノイズだとみなしたりしていくわけです．この流れでは位置<img class="inline-math" alt="x(t)" src="assets/eq-002.svg" style="width:1.63373em;height:1.05219em;vertical-align:-0.27610em">が時刻を入れるとわかって，連続的に動いていく(さらにマクロスケールでは滑らかに動いていく)と考えています．</p>
+<p data-line="113">一方で，逆に時空間的にさらに<strong>ミクロスケール</strong>で考えてみると，<strong>粒子が周りの分子と衝突するタイミング</strong>を考えることができます．特にとても短い時間スケール(典型的にはnsオーダー)・十分(濃度に対して)小さい空間スケールを考えるとそのような見方をする必要があります．このときの周りの粒子の位置を完全に記述することは現実的にできないので衝突するタイミングを確率的にモデリングして粒子の運動を考えていくわけです．</p>
+<h3 data-line="115" id="sec-2-2" data-number="2.2">Poisson過程</h3>
+<h4 data-line="116" id="sec-2-2-1" data-number="2.2.1">定常Poisson過程</h4>
+<p data-line="117">それでは，具体的な時系列点過程を紹介していきます．まず一番基本的なものとして定常Poisson過程を紹介します．「いつ」出来事が起こるかというのを直接考えるのは難しいので，まず<strong>単位時間あたりの出来事の期待発生件数(発生のしやすさ)</strong>を<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">とします．そして，短い時間幅<img class="inline-math" alt="\Delta t" src="assets/eq-007.svg" style="width:1.16853em;height:0.77919em;vertical-align:-0.03710em">を考えたときに</p>
+<div class="equation" data-line="118" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が起こらない}) &amp;= 1-\lambda \Delta t+o(\Delta t)\\
+  \mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が1件だけ起こる}) &amp;= \lambda \Delta t+o(\Delta t)\\
+  \mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が2件以上起こる}) &amp;= o(\Delta t)" src="assets/eq-008.svg" style="width:29.03892em;height:4.87418em"></div>
+<p data-line="123">とします．ここでの<img class="inline-math" alt="o(\Delta t)" src="assets/eq-009.svg" style="width:2.36826em;height:1.05219em;vertical-align:-0.27610em">は<img class="inline-math" alt="\Delta t\to 0" src="assets/eq-010.svg" style="width:3.21519em;height:0.79019em;vertical-align:-0.04810em">としたときに<img class="inline-math" alt="\Delta t" src="assets/eq-007.svg" style="width:1.16853em;height:0.77919em;vertical-align:-0.03710em">よりも速いオーダーで小さくなる微小量です．このように同時に2件以上イベントが起こらない点過程を<strong>単純点過程</strong>といいます．この式を用いると，微小時間ステップごとにイベントが起こるか起こらないかでデータを得ることができます．さらに，(独立増分性などを課すことで)次のことが成り立ちます．</p>
+<div class="definition"><div class="definition-header" data-line="124">定常Poisson過程</div>
+<p data-line="125">時刻<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">から<img class="inline-math" alt="t+s" src="assets/eq-011.svg" style="width:2.03252em;height:0.76120em;vertical-align:-0.10910em">の間に発生した出来事の個数<img class="inline-math" alt="N[t,t+s)" src="assets/eq-012.svg" style="width:4.35010em;height:1.05219em;vertical-align:-0.27610em">は，Poisson分布<img class="inline-math" alt="\mathrm{Po}(\lambda s)" src="assets/eq-013.svg" style="width:2.89995em;height:1.05219em;vertical-align:-0.27610em">に従う．すなわち，</p>
+<div class="equation" data-line="126" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathrm{Pr}(N(t,t+s]=k)=\dfrac{(\lambda s)^k}{k!}e^{-\lambda s}\quad (k=0,1,2,\ldots)" src="assets/eq-014.svg" style="width:21.64027em;height:2.27434em"></div>
+<p data-line="129">である．さらに，交わらない2つの時間区間の中での個数は互いに独立である．</p>
+</div>
+<p data-line="131">Poisson分布に従うことは，先程の確率法則をBernoulli分布だと思って<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">から<img class="inline-math" alt="t+s" src="assets/eq-011.svg" style="width:2.03252em;height:0.76120em;vertical-align:-0.10910em">まで繰り返して少数の法則を用いれば確かめられます．また，交わらない2つの時間区間(例えば<img class="inline-math" alt="[0,1)" src="assets/eq-015.svg" style="width:1.94542em;height:1.05219em;vertical-align:-0.27610em">と<img class="inline-math" alt="[2,3)" src="assets/eq-016.svg" style="width:1.94542em;height:1.05219em;vertical-align:-0.27610em">)の中での個数が独立であることは，確率法則自体が「過去にいつ出来事が起こったか」に関係ないことからわかります．</p>
+<p data-line="133">次に，いつ出来事が起こるかまで含めたような確率を考えてみます．先程のPoisson分布というのは区間内の個数に関する分布でした．そうではなく，区間<img class="inline-math" alt="[0,T)" src="assets/eq-017.svg" style="width:2.16868em;height:1.05219em;vertical-align:-0.27610em">内で時刻<img class="inline-math" alt="t_1,t_2,\ldots,t_k" src="assets/eq-018.svg" style="width:5.07331em;height:0.87119em;vertical-align:-0.21910em">に出来事が起こる確率です．これも，Bernoulli分布だと思って極限を取ってみます．すると，</p>
+<div class="equation" data-line="134" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="p(\{ t_1,\ldots,t_k\})=\lambda^ke^{-\lambda s}" src="assets/eq-019.svg" style="width:10.55278em;height:1.20089em"></div>
+<p data-line="137">となります．(<img class="inline-math" alt="\Delta t" src="assets/eq-007.svg" style="width:1.16853em;height:0.77919em;vertical-align:-0.03710em">で割ることに注意) つまり，定常Poisson過程の確率を考えるうえでは発生時刻の情報は入ってこなくなり，ただ単位時間あたりの期待発生件数が<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">であるという単純なモデルであるとわかります．</p>
+<h4 data-line="139" id="sec-2-2-2" data-number="2.2.2">点過程の推定</h4>
+<p data-line="140">それでは，出来事の発生時刻のデータが得られたときに，それが定常Poisson過程に従っていると思って<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">を推定するということを考えます．ここでは最尤推定を考えます．つまり，先程の発生時刻の確率を</p>
+<div class="equation" data-line="141" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="p(\{ t_1,\ldots,t_k\};\lambda)=\lambda^ke^{-\lambda T}" src="assets/eq-020.svg" style="width:11.80456em;height:1.20089em"></div>
+<p data-line="144">とパラメータ<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">の関数だと思って，得られたデータの確率(尤もらしさ)を大きくするような<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">を推定値とするわけです．この確率を微分してやれば最尤推定量は</p>
+<div class="equation" data-line="145" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\hat{\lambda}=\dfrac{k}{T}" src="assets/eq-021.svg" style="width:2.75912em;height:2.10865em"></div>
+<p data-line="148">と求まります．結局のところ，データから<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">を推定してもこれは単位時間あたりの期待発生件数にほかなりません．</p>
+<h4 data-line="150" id="sec-2-2-3" data-number="2.2.3">非定常Poisson過程</h4>
+<p data-line="151">次に，<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">が時間変化して<img class="inline-math" alt="\lambda(t)" src="assets/eq-022.svg" style="width:1.62153em;height:1.05219em;vertical-align:-0.27610em">のように書ける場合を考えてみます．すると，自然に拡張して</p>
+<div class="equation" data-line="152" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が起こらない}) &amp;= 1-\lambda(t) \Delta t+o(\Delta t)\\
+  \mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が1件だけ起こる}) &amp;= \lambda(t) \Delta t+o(\Delta t)\\
+  \mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が2件以上起こる}) &amp;= o(\Delta t)" src="assets/eq-023.svg" style="width:30.17782em;height:4.87418em"></div>
+<p data-line="157">という確率法則を考えることができます．すると，次のことが成り立ちます．</p>
+<div class="definition"><div class="definition-header" data-line="158">非定常Poisson過程</div>
+<p data-line="159">時刻<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">から<img class="inline-math" alt="t+s" src="assets/eq-011.svg" style="width:2.03252em;height:0.76120em;vertical-align:-0.10910em">の間に発生した出来事の個数<img class="inline-math" alt="N[t,t+s)" src="assets/eq-012.svg" style="width:4.35010em;height:1.05219em;vertical-align:-0.27610em">は，Poisson分布<img class="inline-math" alt="\mathrm{Po}(\int^{t+s}_t\lambda(u)du)" src="assets/eq-024.svg" style="width:7.05112em;height:1.41060em;vertical-align:-0.38866em">に従う．すなわち，</p>
+<div class="equation" data-line="160" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathrm{Pr}(N(t,t+s]=k)=\dfrac{(\int^{t+s}_t\lambda(u)du)^k}{k!}e^{-\int^{t+s}_t\lambda(u)du}\quad (k=0,1,2,\ldots)" src="assets/eq-025.svg" style="width:29.39375em;height:2.49054em"></div>
+<p data-line="163">である．さらに，交わらない2つの時間区間の中での個数は互いに独立である．</p>
+</div>
+<p data-line="165">このことも同様に少数の法則から導けます．</p>
+<p data-line="167">非定常Poisson過程に関してもいつ出来事が起こるかという確率を考えてみましょう．すると，</p>
+<div class="equation" data-line="168" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="p(\{ t_1,\ldots,t_k\})=\lambda(t_1)\lambda(t_2)\cdots\lambda(t_k)\exp\left(-\int^T_0\lambda(u)du \right)" src="assets/eq-026.svg" style="width:24.61477em;height:3.05120em"></div>
+<p data-line="171">となり，発生時刻の情報も残ってきます．</p>
+<h4 data-line="173" id="sec-2-2-4" data-number="2.2.4">† Poisson過程のシミュレーション</h4>
+<p data-line="174">以上の話は，発生時刻が先に観測されてそこから<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">を考えるという向きの話でしたが，逆に<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">を決めたときにいつ出来事が(確率的に)起こるかというシミュレーションもやりたいわけです．ここでは2種類の方法を紹介します．</p>
+<p data-line="175">1つ目は，個数の分布から求める方法で，まず考える区間<img class="inline-math" alt="[0,T)" src="assets/eq-017.svg" style="width:2.16868em;height:1.05219em;vertical-align:-0.27610em">と<img class="inline-math" alt="\lambda" src="assets/eq-006.svg" style="width:0.54720em;height:0.75920em;vertical-align:-0.03910em">から区間内の出来事の個数<img class="inline-math" alt="k" src="assets/eq-027.svg" style="width:0.50520em;height:0.75719em;vertical-align:-0.03710em">をPoisson分布から得ます．そして時刻<img class="inline-math" alt="t_1,\ldots,t_k" src="assets/eq-028.svg" style="width:3.81914em;height:0.87119em;vertical-align:-0.21910em">を<img class="inline-math" alt="[0,T)" src="assets/eq-017.svg" style="width:2.16868em;height:1.05219em;vertical-align:-0.27610em">の一様分布から独立にサンプリングすればよいのです．これは定常Poisson過程の確率が発生時刻に依らないことを利用しています．非定常Poisson過程に対しても，個数を決めた後に</p>
+<div class="equation" data-line="176" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathrm{Pr}(t_i&lt;s)=\dfrac{\int^s_0\lambda(u)du}{\int^T_0\lambda(u)du}" src="assets/eq-029.svg" style="width:10.30645em;height:2.96102em"></div>
+<p data-line="179">であるような分布から独立に逆関数法でサンプリングすればよいです．</p>
+<p data-line="180">2つ目は，待ち時間分布を用いる方法です．本記事では扱っていませんが，「次の出来事が起こるまでの時間」の確率分布を考えることができ，定常Poisson過程ではそれが指数分布になります．つまり，時刻0から始めて，<img class="inline-math" alt="\mathrm{Exp}(\lambda)" src="assets/eq-030.svg" style="width:3.04432em;height:1.05219em;vertical-align:-0.27610em">に従う独立な確率変数<img class="inline-math" alt="U_i" src="assets/eq-031.svg" style="width:0.91297em;height:0.89219em;vertical-align:-0.18310em">を取ってきて，<img class="inline-math" alt="t_1=U_1,t_2=t_1+U_2,\ldots" src="assets/eq-032.svg" style="width:10.57978em;height:0.92820em;vertical-align:-0.21910em">と繰り返して<img class="inline-math" alt="T" src="assets/eq-033.svg" style="width:0.73219em;height:0.72919em;vertical-align:-0.02610em">を超えるところでやめればよいです．非定常Poisson過程に対しては後ほど扱うthinningを使うことが一般的ですが待ち時間分布から考えることもできます．</p>
+<h4 data-line="182" id="sec-2-2-5" data-number="2.2.5">† 非定常Poisson過程の推定問題</h4>
+<p data-line="183">出来事の発生時刻のデータが得られたときに，それが非定常Poisson過程に従っていると思って<img class="inline-math" alt="\lambda(t)" src="assets/eq-022.svg" style="width:1.62153em;height:1.05219em;vertical-align:-0.27610em">を推定しようとします．しかしここでは<img class="inline-math" alt="\lambda(t)" src="assets/eq-022.svg" style="width:1.62153em;height:1.05219em;vertical-align:-0.27610em">という時間に関する関数を推定しなければなりません．</p>
+<p data-line="184">まず素朴には，<img class="inline-math" alt="\lambda(t)" src="assets/eq-022.svg" style="width:1.62153em;height:1.05219em;vertical-align:-0.27610em">を1次関数や指数関数などの関数形を指定してパラメータ<img class="inline-math" alt="\bm{\theta}" src="assets/eq-034.svg" style="width:0.55320em;height:0.76219em;vertical-align:-0.03410em">で特徴づけられるとします．そうしたらデータから対数尤度</p>
+<div class="equation" data-line="185" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\log p(\{ t_1,\ldots,t_k\};\lambda^{\bm{\theta}}(t))=\sum^k_{i=1}\log \lambda^{\bm{\theta}}(t_i)-\int^T_0 \lambda^{\bm{\theta}}(u)du" src="assets/eq-035.svg" style="width:23.82878em;height:2.97486em"></div>
+<p data-line="188">を最大化する最尤推定ができます．</p>
+<p data-line="189">また，他の目的関数を使って推定をすることもあります．L2 lossを近似して</p>
+<div class="equation" data-line="190" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\int^T_0\mathbb{E}[|\lambda^{\bm{\theta}}(t)-\lambda^{\bm{\theta}_0}(t)|^2]dt\approx \int^T_0 \lambda^{\bm{\theta}}(t)^2dt-2\sum^k_{i=1}\lambda^{\bm{\theta}}(t_i)" src="assets/eq-036.svg" style="width:23.63028em;height:2.97486em"></div>
+<p data-line="193">を最小化する方法があります．この他にもBregman divergenceから様々な目的関数が作れるとは思いますが，この2つがメジャーだと思っています．</p>
+<p data-line="195">さらに，より直接的にデータを使って<img class="inline-math" alt="\lambda(t)" src="assets/eq-022.svg" style="width:1.62153em;height:1.05219em;vertical-align:-0.27610em">を推定することもできます．それがカーネル密度推定による方法で，カーネル関数<img class="inline-math" alt="k_w" src="assets/eq-037.svg" style="width:1.06380em;height:0.90319em;vertical-align:-0.18310em">を使って</p>
+<div class="equation" data-line="196" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\lambda(t)=\sum^n_{i=1}k_w(t-t_i)" src="assets/eq-038.svg" style="width:8.78906em;height:2.79776em"></div>
+<p data-line="199">とします．この方法では各データ点のまわりでならした曲線を合わせることで全体の<img class="inline-math" alt="\lambda(t)" src="assets/eq-022.svg" style="width:1.62153em;height:1.05219em;vertical-align:-0.27610em">を考えています．カーネル関数にはガウスカーネルを用いたり，ヒストグラム的な関数を用いたりします．</p>
+<h3 data-line="201" id="sec-2-3" data-number="2.3">Poisson過程の展開</h3>
+<h4 data-line="202" id="sec-2-3-1" data-number="2.3.1">複合Poisson過程</h4>
+<p data-line="203">定常Poisson過程や非定常Poisson過程は広い範囲の点過程のベースになっています．複合Poisson過程は，Poisson過程にしたがって発生した出来事によって効果が増えていくような確率変数を考えます．</p>
+<div class="definition"><div class="definition-header" data-line="204">複合Poisson過程</div>
+<p data-line="205">確率過程<img class="inline-math" alt="\{ X_t\colon t\geq 0\}" src="assets/eq-039.svg" style="width:5.00440em;height:1.05219em;vertical-align:-0.27610em">が次の式を満たすとき，複合Poisson過程という．</p>
+<div class="equation" data-line="206" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="X_t = \sum^{N_t}_{k=1}U_k" src="assets/eq-040.svg" style="width:5.23994em;height:3.00119em"></div>
+<p data-line="209">ここで，<img class="inline-math" alt="N_t" src="assets/eq-041.svg" style="width:1.08267em;height:0.89219em;vertical-align:-0.18310em">は一様Poisson過程での時刻<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">までの出来事の件数で，<img class="inline-math" alt="\{ U_k\}_k" src="assets/eq-042.svg" style="width:2.55189em;height:1.05219em;vertical-align:-0.27610em">は<img class="inline-math" alt="N_t" src="assets/eq-041.svg" style="width:1.08267em;height:0.89219em;vertical-align:-0.18310em">と独立かつi.i.d.の確率変数とする．</p>
+</div>
+<p data-line="211">この式を見てみると，出来事が起こるごとに<img class="inline-math" alt="U_k" src="assets/eq-043.svg" style="width:1.06487em;height:0.89219em;vertical-align:-0.18310em">の和の数が増えていくようになっています．この複合Poisson過程はLévy過程の一種になっていて無限分解可能です．このような過程(分布)はよくある中心極限定理が扱えないような分散が定義できない分布に対する極限に対応していて重要です．(一般化中心極限定理など) 例えば，このような過程をランダムウォーク的に扱えばLévy flightというものがあり効率的な探索のモデルとして考えられてもいます．</p>
+<h4 data-line="213" id="sec-2-3-2" data-number="2.3.2">† Cramér-Lundbergモデル</h4>
+<p data-line="214">複合Poisson過程が使われる有名なモデルとして，Cramér-Lundbergモデルがあります．これは保険会社の破産確率のモデリングに使われていて，次の式で表されます．</p>
+<div class="equation" data-line="215" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="R_t =u+ct-\sum^{N_t}_{i=1}Y_i" src="assets/eq-044.svg" style="width:8.70331em;height:2.97828em"></div>
+<p data-line="218">ここで<img class="inline-math" alt="R_t" src="assets/eq-045.svg" style="width:1.03648em;height:0.89219em;vertical-align:-0.18310em">は時刻<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">での保険会社の資金，<img class="inline-math" alt="u" src="assets/eq-046.svg" style="width:0.56619em;height:0.50520em;vertical-align:-0.03710em">は初期資金，<img class="inline-math" alt="c" src="assets/eq-047.svg" style="width:0.44120em;height:0.50520em;vertical-align:-0.03710em">は単位時間あたりの保険金収入で，<img class="inline-math" alt="Y_i" src="assets/eq-048.svg" style="width:0.84275em;height:0.89219em;vertical-align:-0.18310em">は事故が発生するごとの保険金支払になります．事故発生がPoisson過程に従っていて，その規模等に応じた支払いの大きさを<img class="inline-math" alt="Y_i" src="assets/eq-048.svg" style="width:0.84275em;height:0.89219em;vertical-align:-0.18310em">としているわけです．</p>
+<figure id="fig-cramer"><div class="pictures count-1">
+<a class="enlarge" href="assets/cramer-lundberg-reserve.png" target="_blank" rel="noopener" aria-label="Cramér-Lundebergモデルの図を拡大"><img alt="Cramér-Lundebergモデルの図" src="assets/cramer-lundberg-reserve.png" width="1680" height="1140"></a>
+</div><figcaption data-line="222" data-figure="図3">Cramér-Lundebergモデルの図</figcaption></figure>
+<p data-line="225">このとき，適切な仮定を満たせば有限時間で破産する確率がある定数<img class="inline-math" alt="r" src="assets/eq-049.svg" style="width:0.45920em;height:0.50520em;vertical-align:-0.03710em">によって<img class="inline-math" alt="e^{-ru}" src="assets/eq-050.svg" style="width:1.92925em;height:0.73479em;vertical-align:-0.03710em">で抑えられるというLundbergの不等式が成り立つことが知られています．つまり，初期資金に対して指数的に破産確率が減少するというわけです．</p>
+<h4 data-line="227" id="sec-2-3-3" data-number="2.3.3">Cox過程</h4>
+<p data-line="228">さらにPoisson過程から別の展開もできます．非定常Poisson過程では<img class="inline-math" alt="\lambda(t)" src="assets/eq-022.svg" style="width:1.62153em;height:1.05219em;vertical-align:-0.27610em">という，時刻を入れると値が決定論的に出てくるような状況を考えていました．この関数を<strong>強度関数</strong>といいます．ここからの展開では，今まで考えてきたこの「出来事の発生しやすさ」を確率的なものとします．そのような過程を<strong>Cox過程</strong>といいます．時刻<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">以前の情報を<img class="inline-math" alt="\mathcal{H}_t" src="assets/eq-051.svg" style="width:1.14171em;height:0.89219em;vertical-align:-0.18310em">をすると，非定常Poisson過程の確率法則を次のように拡張できます．</p>
+<div class="equation" data-line="229" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が起こらない}\mid \mathcal{H}_t) &amp;= 1-\lambda(t\mid \mathcal{H}_t) \Delta t+o(\Delta t)\\
+  \mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が1件だけ起こる}\mid \mathcal{H}_t) &amp;= \lambda(t\mid \mathcal{H}_t) \Delta t+o(\Delta t)\\
+  \mathrm{Pr}(t\text{から}t+\Delta t\text{の間に出来事が2件以上起こる}\mid \mathcal{H}_t) &amp;= o(\Delta t)" src="assets/eq-052.svg" style="width:34.23766em;height:4.87418em"></div>
+<p data-line="234">この中でも，区間内の出来事の個数が強度関数の積分をパラメータにもつPoisson分布に従うようなものをCox過程とします．</p>
+<p data-line="235">この強度関数の確率的な決め方には様々ありますが，ここではその中でもLog-Gaussian Cox Process (LGCP)を紹介します．これは主に空間点過程に使われていますが，時系列・時空間でも考えることはできます．LGCPでは，ベースとしてガウス過程を使います．すなわち，時空間的に定義された平均関数と共分散関数によって指定されたガウス分布による過程です．しかしそれでは負になることもあるので，それを指数に入れます．式で書くと，</p>
+<div class="equation" data-line="236" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="Z(t,\bm{x})=\mathcal{GP}(m(t,\bm{x}),C(t,\bm{x})),\quad \lambda(t,\bm{x})=\exp(Z(t,\bm{x}))" src="assets/eq-053.svg" style="width:23.93287em;height:1.05219em"></div>
+<p data-line="239">となります．このようにすることでガウス過程の柔軟な構造を点過程に入れることができます．このような過程でも非定常Poisson過程と同じ形の尤度を得ることができますが，実際の推定は様々な方法が取られています．興味はありますがまだ手を伸ばせていないところです......</p>
+<h4 data-line="241" id="sec-2-3-4" data-number="2.3.4">† マルチンゲールを用いた推定</h4>
+<p data-line="242">確率的な強度関数によって表されるような点過程では，時刻<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">までの出来事の件数<img class="inline-math" alt="N(t)" src="assets/eq-054.svg" style="width:1.96470em;height:1.05219em;vertical-align:-0.27610em">と強度関数を用いて</p>
+<div class="equation" data-line="243" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="M(t)=N(t)-\int^t_0\lambda(s\mid\mathcal{H}_s)ds" src="assets/eq-055.svg" style="width:13.22956em;height:2.52872em"></div>
+<p data-line="246">がマルチンゲールになることが知られています．これを用いた推定も考えられています．これを用いると，関数<img class="inline-math" alt="h(t)" src="assets/eq-056.svg" style="width:1.61236em;height:1.05219em;vertical-align:-0.27610em">(<img class="inline-math" alt="t" src="assets/eq-003.svg" style="width:0.35920em;height:0.68920em;vertical-align:-0.03710em">以前の情報のみからであれば確率的でもよいです)について</p>
+<div class="equation" data-line="247" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathbb{E}\left[ \int^T_0 h(t)dM(t)\right]=0" src="assets/eq-057.svg" style="width:10.08174em;height:3.05120em"></div>
+<p data-line="250">が成り立ちます．(Campbellの公式をそのまま使ったと考えることもできます．)つまりこの積分をデータから近似して0とするような方程式を考えれば，観測量<img class="inline-math" alt="h" src="assets/eq-058.svg" style="width:0.54319em;height:0.75719em;vertical-align:-0.03710em">の個数に応じた数の方程式を得ることができます．さらに，この積分量は</p>
+<div class="equation" data-line="251" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\mathrm{Var}\left( \int^T_0 h(t)dM(t)\right)=\mathbb{E}\left[ \int^T_0 h(t)^2\lambda(t)dt\right]" src="assets/eq-059.svg" style="width:19.21287em;height:3.05120em"></div>
+<p data-line="254">という性質をもっていて比較的評価しやすいのも利点です．</p>
+<h3 data-line="256" id="sec-2-4" data-number="2.4">Hawkes過程</h3>
+<h4 data-line="257" id="sec-2-4-1" data-number="2.4.1">Hawkes過程</h4>
+<p data-line="258">最後に，確率的な強度関数を用いる時系列点過程として<strong>Hawkes過程</strong>を紹介します．Hawkes過程の強度関数は次のように表されます．</p>
+<div class="equation" data-line="259" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\lambda(t\mid\mathcal{H}_t)=\mu+\sum_{t_i&lt;t}\phi(t-t_i)" src="assets/eq-060.svg" style="width:12.17314em;height:2.25771em"></div>
+<p data-line="262">このうち，<img class="inline-math" alt="\mu" src="assets/eq-061.svg" style="width:0.59420em;height:0.71019em;vertical-align:-0.24210em">は背景強度といって決定論的な成分であり，<img class="inline-math" alt="\phi" src="assets/eq-062.svg" style="width:0.57619em;height:0.95119em;vertical-align:-0.23110em">をexcitation kernelといいます．つまり，出来事が起こるたびにその出来事からの時間差<img class="inline-math" alt="t-t_i" src="assets/eq-063.svg" style="width:2.21863em;height:0.83519em;vertical-align:-0.18310em">の形で<img class="inline-math" alt="\phi" src="assets/eq-062.svg" style="width:0.57619em;height:0.95119em;vertical-align:-0.23110em">を通しただけの効果が足されるというわけです．この<img class="inline-math" alt="\phi" src="assets/eq-062.svg" style="width:0.57619em;height:0.95119em;vertical-align:-0.23110em">は非負関数で例えば指数関数などが用いられます．この形の式を用いることで，</p>
+<p data-line="263">出来事が起こる→<img class="inline-math" alt="\phi" src="assets/eq-062.svg" style="width:0.57619em;height:0.95119em;vertical-align:-0.23110em">の和が増える→強度(出来事の起こりやすさ)が大きくなる→さらに出来事が起こりやすくなる</p>
+<p data-line="264">という<strong>自己励起的</strong>な挙動を表します．</p>
+<figure id="fig-hawkes"><div class="pictures count-1">
+<a class="enlarge" href="assets/hawkes.png" target="_blank" rel="noopener" aria-label="Hawkes過程の強度関数の図を拡大"><img alt="Hawkes過程の強度関数の図" src="assets/hawkes.png" width="2580" height="978"></a>
+</div><figcaption data-line="268" data-figure="図4">Hawkes過程の強度関数の図</figcaption></figure>
+<p data-line="271">この過程は経済活動や感染症拡大，SNSでの拡散のような自己励起的現象のモデリングに使われています．</p>
+<p data-line="273">さらには，時空間にも拡張して</p>
+<div class="equation" data-line="274" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\lambda(t,\bm{x}\mid\mathcal{H}_t)=\mu(\bm{x})+\sum_{t_i&lt;t}\phi(t-t_i)f(\bm{x}-\bm{x}_i)" src="assets/eq-064.svg" style="width:18.96162em;height:2.25771em"></div>
+<p data-line="277">とすることもあります．こうすると<img class="inline-math" alt="f" src="assets/eq-065.svg" style="width:0.55119em;height:0.96219em;vertical-align:-0.23110em">によって空間的な励起効果を入れることができ，ある出来事の直後(時間的に近い)かつ近辺(空間的に近い)でさらなる出来事が起こりやすいという状況を表すことができます．この時空間Hawkes過程を用いて犯罪発生パターンの解析や，地震発生のパターンの解析(ETASモデル)などが行われています．特にETASモデルでは，時空間的な効果だけでなくマグニチュードが大きい地震ほど余震を引き起こしやすいといった効果も含まれています．</p>
+<p data-line="279">Hawkes過程に対する推定はやはり最尤法やL2-lossを使う方法がメジャーですが，強度関数を計算する際にそれ以前のすべての出来事との時間差<img class="inline-math" alt="t-t_i" src="assets/eq-063.svg" style="width:2.21863em;height:0.83519em;vertical-align:-0.18310em">をカーネル<img class="inline-math" alt="\phi" src="assets/eq-062.svg" style="width:0.57619em;height:0.95119em;vertical-align:-0.23110em">に入れて...ということをやらないといけないため，評価のたびに出来事の総数の2乗オーダーの計算量が一般には必要になってしまいます．</p>
+<p data-line="281">私の研究テーマもこの周辺にありますが，それは来年以降のアドカレに譲ることとします．(ホームページにプレプリントがあったりしますのでそちらもご参照ください．)</p>
+<h4 data-line="283" id="sec-2-4-2" data-number="2.4.2">非線形Hawkes過程</h4>
+<p data-line="284">先程のHawkes過程よりも過去の出来事による影響を複雑にするために，さらに非負の非線形関数<img class="inline-math" alt="g" src="assets/eq-066.svg" style="width:0.51120em;height:0.69919em;vertical-align:-0.23110em">を通して</p>
+<div class="equation" data-line="285" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="\lambda(t\mid\mathcal{H}_t)=g\left( \mu+\sum_{t_i&lt;t}\phi(t-t_i)\right)" src="assets/eq-067.svg" style="width:14.29921em;height:3.05772em"></div>
+<p data-line="288">とする非線形Hawkes過程もあります．このようにすると，<img class="inline-math" alt="\phi" src="assets/eq-062.svg" style="width:0.57619em;height:0.95119em;vertical-align:-0.23110em">が負になってもよいという利点があります．<img class="inline-math" alt="\phi" src="assets/eq-062.svg" style="width:0.57619em;height:0.95119em;vertical-align:-0.23110em">が負になるとはつまり(<img class="inline-math" alt="g" src="assets/eq-066.svg" style="width:0.51120em;height:0.69919em;vertical-align:-0.23110em">が単調なら)出来事が発生すると強度関数の値が非負ながらも小さくなるので，出来事が起こった直後には次の出来事が起こりにくいというような自己抑制的な構造も表すことができます．実際に，神経活動では接続が活発なところでは全体的には自己励起的である一方で，神経スパイクが起こった直後は電位が上がらないという不応期があるために非線形Hawkes過程がモデリングに使われることもあります．</p>
+<p data-line="290">このように非線形Hawkes過程は「出来事が発生することでそのさきの出来事の発生しやすさに影響する」という仕組みのなかでは広い現象を捉えることができます．私は大げさに言えばたとえ連続的に観測されるようなデータであっても点過程の枠組みとして解釈することでシステムの構造を把握する助けになるのではないかと信じています．(考えていることはありますが，個別orこれこそ来年以降のアドカレに...)</p>
+<h4 data-line="292" id="sec-2-4-3" data-number="2.4.3">† Branching process・Stochastic declustering</h4>
+<p data-line="293">Hawkes過程にはBranching processによる解釈もできます．(ここでの)Branching processとは，出来事が出来事を生む親子関係でつなげるような過程です．純粋なHawkes過程を考えてみると，<img class="inline-math" alt="i" src="assets/eq-068.svg" style="width:0.31620em;height:0.72419em;vertical-align:-0.03710em">番目の出来事<img class="inline-math" alt="(t_i)" src="assets/eq-069.svg" style="width:1.32513em;height:1.05219em;vertical-align:-0.27610em">の効果を分離することができるのでそれによって親を形式上で決めることができます．これによって第0世代(背景強度から生まれたもの),第1世代,第2世代,...と考えていくことができます．</p>
+<p data-line="294">特に，地震やSNS拡散などでは親となる出来事を結びつけたくなります．そのために，Stochastic declusteringという方法がとられます．もちろんデータに親の情報がなければ確定させることはできませんが，強度に対する割合</p>
+<div class="equation" data-line="295" tabindex="0" role="group" aria-label="数式"><img class="display-math" alt="p_{j}(t) = \dfrac{\phi(t-t_j)}{\lambda(t)}" src="assets/eq-070.svg" style="width:7.34030em;height:2.41465em"></div>
+<p data-line="298">を考えて，乱数を引いて過去のイベント(+背景強度)からランダムにその割合に応じて割り当てるという方法で推定します．</p>
+<p data-line="300">ここまで説明してきたことはほとんどが点過程データに対する確率モデルの紹介に過ぎず，その幅広さにしては実データへの応用や統計手法の開発が未発達だと感じています．(もちろん私が知っている限りの中でも様々あり本記事で割愛しているわけですが) 今後は点過程の統計数理的な理論がより統計的な営為に関わっていけるような発展をさせていきたいです．</p>
+    </div>
+  </article>
+  <footer>
+    <a href="https://udatomoya-stat.github.io/blog/">← Blog</a>
+    <a href="#contents">目次に戻る ↑</a>
+  </footer>
+</main>
+<a href="#contents" class="floating">↑ 目次</a>
+<dialog aria-label="図の拡大表示"><img alt=""><button type="button" aria-label="閉じる">×</button></dialog>
+<script>
+(() => {
+  const nav=document.querySelector('.outline');
+  const back=document.querySelector('.floating');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([state])=>back.classList.toggle('shown',state.boundingClientRect.bottom<0)).observe(nav);
+  }
+  for (const a of document.querySelectorAll('a[href="#contents"]')) {
+    a.addEventListener('click',()=>{nav.open=true;});
+  }
+  const modal=document.querySelector('dialog');
+  const image=modal.querySelector('img');
+  const close=()=>modal.close();
+  if(typeof modal.showModal!=='function') return;
+  modal.addEventListener('click',close);
+  for(const a of document.querySelectorAll('.enlarge')) {
+    a.addEventListener('click',e=>{
+      if (e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+      e.preventDefault();
+      const thumb=a.querySelector('img');
+      image.src=thumb.src;
+      image.alt=thumb.alt;
+      modal.showModal();
+    });
+  }
+})();
+</script>
+</body>
+</html>
